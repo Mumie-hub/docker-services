@@ -4,7 +4,7 @@
 
 ## Rclone Mount Container
 
-Lightweight and simple Container Image (`alpine:latest - 77 MiB`) with compiled rclone (https://github.com/rclone/rclone). Mount your cloud storage like google drive inside a container and make it available to other containers like your Plex Server or on your hostsystem (mount namespace on the host is shared). The remotes come from an rclone.conf in the config volume (from another host or create it inside the container with entrypoint /bin/sh) or from environment variables, see [Configuration without rclone.conf](#configuration-without-rcloneconf). all rclone remotes can be used.
+Lightweight and simple Container Image (`alpine:latest`) with rclone (https://github.com/rclone/rclone) compiled from the release tag, see [Build](#build). Mount your cloud storage like google drive inside a container and make it available to other containers like your Plex Server or on your hostsystem (mount namespace on the host is shared). The remotes come from an rclone.conf in the config volume (from another host or create it inside the container with entrypoint /bin/sh) or from environment variables, see [Configuration without rclone.conf](#configuration-without-rcloneconf). all rclone remotes can be used.
 
 The Container uses S6 Overlay, to handle docker stop/restart ( fusermount -uz $MountPoint is applied on app crashes also) and also preparing the mountpoint.
 
@@ -17,10 +17,14 @@ The Container uses S6 Overlay, to handle docker stop/restart ( fusermount -uz $M
 
 Tags:
 
-- `latest`, `v1.75` and `v1.75.2`: newest build for that rclone version, they move when the image is rebuilt
-- `v1.75.2-r4`: release revision, counts up when the image is fixed without a new rclone version (scripts, base image) and starts again at `r1` with the next rclone version
-- `v1.75.2-<commit>` (e.g. `v1.75.2-fa84c0e1`): one fixed build, use this to pin an exact image
+- `latest`, `v1.76` and `v1.76.0`: newest build for that rclone version, they move when the image is rebuilt
+- `v1.76.0-r1`: release revision, counts up when the image is fixed without a new rclone version (scripts, base image) and starts again at `r1` with the next rclone version
+- `v1.76.0-<commit>` (e.g. `v1.76.0-e1125108`): one fixed build, use this to pin an exact image
 - `dev`, `dev-<version>` and `dev-<commit>`: development builds, don't use them in production
+
+## Build
+
+rclone is built from the tag in [`version`](version) with the same options as the upstream release binaries (`CGO_ENABLED=0 go build -trimpath -ldflags "-s -X github.com/rclone/rclone/fs.Version=<version>"`), so `rclone version` shows the plain release version, e.g. `v1.76.0`. Older images show `-DEV` behind the version (e.g. `v1.75.2-DEV`), they were built without these options.
 
 # Usage Example:
 
@@ -76,7 +80,7 @@ OAuth remotes (Google Drive etc.) refresh their token while running, rclone can 
 | `S6_KILL_FINISH_MAXTIME`="6000"                   |     | time in ms for the unmount on shutdown, rclone gets this minus 2s to unmount itself, the rest is left for the forced unmount      |
 | `S6_SERVICES_GRACETIME`="1000"                    |     | time in ms s6 waits for the services to stop after the unmount                                                                    |
 | `S6_KILL_GRACETIME`="1000"                        |     | time in ms between TERM and KILL for the remaining processes at the end of the shutdown                                           |
-| `S6_BEHAVIOUR_IF_STAGE2_FAILS`="2"                |     | `2` stops the container when a start check fails (missing config, stale mount), `0` ignores it and starts rclone anyway           |
+| `S6_BEHAVIOUR_IF_STAGE2_FAILS`="2"                |     | `2` stops the container when a start check fails (stale mount that can't be removed), `0` ignores it and starts rclone anyway     |
 
 ## Shutdown
 
