@@ -5,7 +5,7 @@ ARG OVERLAY_KEY="6101B2783B2FD161"
 
 
 # Builder
-FROM golang:alpine AS builder
+FROM golang:1.27.4-alpine3.24 AS builder
 
 ARG IMAGE_VERSION
 
@@ -16,10 +16,11 @@ ENV GOPATH="/go" \
     GOMAXPROCS="2" \
     GOMEMLIMIT="4GiB"
 
-RUN apk add --no-cache --update ca-certificates go git \
+RUN apk add --no-cache --update ca-certificates git \
     && git clone --depth 1 --branch ${IMAGE_VERSION} https://github.com/rclone/rclone.git \
     && cd rclone \
-    && go build \
+    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -X github.com/rclone/rclone/fs.Version=${IMAGE_VERSION}" \
+    && ./rclone version \
     && rm -rf /root/.cache /go/pkg .git
 
 

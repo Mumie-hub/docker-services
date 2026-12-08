@@ -19,7 +19,7 @@ TZ: Europe/Berlin
 image:
   repository: ghcr.io/mumie-hub/rclone-mount
   # pin an exact build with e.g. v1.75.2-<commit>
-  tag: v1.75.2
+  tag: v1.76.0
   pullPolicy: IfNotPresent
 
 workload:
