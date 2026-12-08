@@ -19,7 +19,8 @@ ENV GOPATH="/go" \
 RUN apk add --no-cache --update ca-certificates git \
     && git clone --depth 1 --branch ${IMAGE_VERSION} https://github.com/rclone/rclone.git \
     && cd rclone \
-    && go build \
+    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -X github.com/rclone/rclone/fs.Version=${IMAGE_VERSION}" \
+    && ./rclone version \
     && rm -rf /root/.cache /go/pkg .git
 
 
